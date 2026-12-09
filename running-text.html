@@ -3,24 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>Overlay Running Text Safari Subuh</title>
+  <title>Overlay Safari Subuh</title>
   <style>
+    /* ====== PENGATURAN (ubah lewat GitHub, tanpa deploy ulang) ====== */
+    :root {
+      --logo-tinggi: clamp(40px, 13vh, 130px); /* ukuran logo */
+      --logo-jarak: 12px;                      /* jarak dari tepi layar */
+      --logo-transparan: 1;                    /* 1 = jelas, 0.8 = agak pudar */
+      --tinggi-ticker: clamp(34px, 5vw, 60px); /* samakan dengan tinggi bar running text */
+
+      --siklus: 30s;        /* 1 putaran: pudar masuk -> tampil -> pudar keluar -> jeda */
+      --kilau-durasi: 6s;   /* jarak antar kilau cahaya yang lewat di logo */
+      --kilau-awal: 2s;     /* kilau pertama muncul setelah sekian detik */
+    }
     html, body {
       width: 100%; height: 100%; margin: 0; padding: 0;
       overflow: hidden; background: transparent;
     }
+    body { pointer-events: none; }
     iframe {
       position: fixed; inset: 0; width: 100%; height: 100%;
       border: 0; background: transparent;
     }
+
+    /* ---- Logo ---- */
+    #logo {
+      position: fixed; z-index: 10;
+      height: min(var(--logo-tinggi), 30vw); aspect-ratio: 1 / 1;
+      opacity: 0;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.45));
+      animation: logoMuncul var(--siklus) ease-in-out infinite;
+    }
+    #logo img { display: block; width: 100%; height: 100%; }
+
+    /* Cahaya berjalan: hanya terlihat di bentuk logo (memakai logo sebagai mask) */
+    #logo .kilau {
+      position: absolute; inset: 0;
+      -webkit-mask-image: url("logo.png"); mask-image: url("logo.png");
+      -webkit-mask-size: 100% 100%;        mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;      mask-repeat: no-repeat;
+      background: linear-gradient(110deg,
+        rgba(255,255,255,0) 40%,
+        rgba(255,255,255,.95) 50%,
+        rgba(255,255,255,0) 60%);
+      background-size: 300% 100%;
+      background-position: 150% 0;
+      animation: kilau var(--kilau-durasi) ease-in-out var(--kilau-awal) infinite;
+    }
+
+    /* Pudar masuk (sedikit membesar) -> tampil -> pudar keluar -> jeda */
+    @keyframes logoMuncul {
+      0%   { opacity: 0; transform: scale(.9); }
+      5%   { opacity: var(--logo-transparan); transform: scale(1); }
+      88%  { opacity: var(--logo-transparan); transform: scale(1); }
+      94%  { opacity: 0; transform: scale(.96); }
+      100% { opacity: 0; transform: scale(.9); }
+    }
+    /* Kilau lewat dari kiri ke kanan di awal putaran, lalu diam sampai putaran berikutnya */
+    @keyframes kilau {
+      0%   { background-position: 150% 0; }
+      30%  { background-position: -50% 0; }
+      100% { background-position: -50% 0; }
+    }
+
+    /* Posisi: ganti class pada <body> di bawah:
+       pos-kanan-atas | pos-kiri-atas | pos-kanan-bawah | pos-kiri-bawah
+       (posisi "atas" otomatis berada tepat di bawah bar running text) */
+    body.pos-kanan-atas  #logo { right: var(--logo-jarak); top: calc(var(--tinggi-ticker) + var(--logo-jarak)); }
+    body.pos-kiri-atas   #logo { left: var(--logo-jarak);  top: calc(var(--tinggi-ticker) + var(--logo-jarak)); }
+    body.pos-kanan-bawah #logo { right: var(--logo-jarak); bottom: var(--logo-jarak); }
+    body.pos-kiri-bawah  #logo { left: var(--logo-jarak);  bottom: var(--logo-jarak); }
   </style>
 </head>
-<body>
+<body class="pos-kanan-atas">
   <iframe
-    id="frame"
     title="Running text Safari Subuh"
     allowtransparency="true"
     scrolling="no"
     src="https://script.google.com/macros/s/AKfycbwvOQElgWAuukj6NYGSe90mlEWI66oZeDMnpUfOc3oQdZbdmFnsMcPbvJ31m0lrktRu/exec?view=overlay"></iframe>
+
+  <!-- Logo: file logo.png ada di repo yang sama. Jika file tidak ada, logo disembunyikan. -->
+  <div id="logo">
+    <img src="logo.png" alt="Logo Majelis" onerror="document.getElementById('logo').style.display='none'">
+    <div class="kilau"></div>
+  </div>
 </body>
 </html>
