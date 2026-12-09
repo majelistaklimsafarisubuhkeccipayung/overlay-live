@@ -7,11 +7,14 @@
   <style>
     /* ====== PENGATURAN (ubah lewat GitHub, tanpa deploy ulang) ====== */
     :root {
-      --logo-tinggi: clamp(40px, 13vh, 130px); /* ukuran logo */
-      --logo-jarak: 12px;                      /* jarak dari tepi layar */
-      --logo-transparan: 1;                    /* 1 = jelas, 0.8 = agak pudar */
-      --tinggi-ticker: clamp(34px, 5vw, 60px); /* samakan dengan tinggi bar running text */
+      /* Bar running text */
+      --tinggi-ticker: clamp(34px, 5vw, 60px); /* tinggi bar (harus sama dengan Overlay.html di Apps Script) */
+      --bar-jarak: 3vh;                        /* jarak bar dari tepi layar (atas/bawah) */
 
+      /* Logo */
+      --logo-tinggi: clamp(40px, 13vh, 130px); /* ukuran logo */
+      --logo-jarak: 12px;                      /* jarak logo dari tepi layar / dari bar */
+      --logo-transparan: 1;                    /* 1 = jelas, 0.8 = agak pudar */
       --siklus: 30s;        /* 1 putaran: pudar masuk -> tampil -> pudar keluar -> jeda */
       --kilau-durasi: 6s;   /* jarak antar kilau cahaya yang lewat di logo */
       --kilau-awal: 2s;     /* kilau pertama muncul setelah sekian detik */
@@ -21,10 +24,18 @@
       overflow: hidden; background: transparent;
     }
     body { pointer-events: none; }
+
+    /* ---- Bar running text: iframe dipotong setinggi bar, lalu diletakkan di atas / bawah ---- */
     iframe {
-      position: fixed; inset: 0; width: 100%; height: 100%;
+      position: fixed; left: 0; width: 100%;
+      height: calc(var(--tinggi-ticker) + 4px);
       border: 0; background: transparent;
     }
+    /* Posisi bar: ganti class pada <body> di bawah: bar-bawah | bar-atas */
+    body.bar-bawah { --off-atas: 0px; --off-bawah: calc(var(--tinggi-ticker) + var(--bar-jarak)); }
+    body.bar-bawah iframe { bottom: var(--bar-jarak); top: auto; }
+    body.bar-atas  { --off-atas: calc(var(--tinggi-ticker) + var(--bar-jarak)); --off-bawah: 0px; }
+    body.bar-atas iframe  { top: var(--bar-jarak); bottom: auto; }
 
     /* ---- Logo ---- */
     #logo {
@@ -50,8 +61,6 @@
       background-position: 150% 0;
       animation: kilau var(--kilau-durasi) ease-in-out var(--kilau-awal) infinite;
     }
-
-    /* Pudar masuk (sedikit membesar) -> tampil -> pudar keluar -> jeda */
     @keyframes logoMuncul {
       0%   { opacity: 0; transform: scale(.9); }
       5%   { opacity: var(--logo-transparan); transform: scale(1); }
@@ -59,30 +68,28 @@
       94%  { opacity: 0; transform: scale(.96); }
       100% { opacity: 0; transform: scale(.9); }
     }
-    /* Kilau lewat dari kiri ke kanan di awal putaran, lalu diam sampai putaran berikutnya */
     @keyframes kilau {
       0%   { background-position: 150% 0; }
       30%  { background-position: -50% 0; }
       100% { background-position: -50% 0; }
     }
 
-    /* Posisi: ganti class pada <body> di bawah:
+    /* Posisi logo: ganti class kedua pada <body>:
        pos-kanan-atas | pos-kiri-atas | pos-kanan-bawah | pos-kiri-bawah
-       (posisi "atas" otomatis berada tepat di bawah bar running text) */
-    body.pos-kanan-atas  #logo { right: var(--logo-jarak); top: calc(var(--tinggi-ticker) + var(--logo-jarak)); }
-    body.pos-kiri-atas   #logo { left: var(--logo-jarak);  top: calc(var(--tinggi-ticker) + var(--logo-jarak)); }
-    body.pos-kanan-bawah #logo { right: var(--logo-jarak); bottom: var(--logo-jarak); }
-    body.pos-kiri-bawah  #logo { left: var(--logo-jarak);  bottom: var(--logo-jarak); }
+       (otomatis tidak menimpa bar running text) */
+    body.pos-kanan-atas  #logo { right: var(--logo-jarak); top: calc(var(--off-atas) + var(--logo-jarak)); }
+    body.pos-kiri-atas   #logo { left: var(--logo-jarak);  top: calc(var(--off-atas) + var(--logo-jarak)); }
+    body.pos-kanan-bawah #logo { right: var(--logo-jarak); bottom: calc(var(--off-bawah) + var(--logo-jarak)); }
+    body.pos-kiri-bawah  #logo { left: var(--logo-jarak);  bottom: calc(var(--off-bawah) + var(--logo-jarak)); }
   </style>
 </head>
-<body class="pos-kanan-bawah">
+<body class="bar-bawah pos-kanan-atas">
   <iframe
     title="Running text Safari Subuh"
     allowtransparency="true"
     scrolling="no"
     src="https://script.google.com/macros/s/AKfycbwvOQElgWAuukj6NYGSe90mlEWI66oZeDMnpUfOc3oQdZbdmFnsMcPbvJ31m0lrktRu/exec?view=overlay"></iframe>
 
-  <!-- Logo: file logo.png ada di repo yang sama. Jika file tidak ada, logo disembunyikan. -->
   <div id="logo">
     <img src="logo.png" alt="Logo Majelis" onerror="document.getElementById('logo').style.display='none'">
     <div class="kilau"></div>
